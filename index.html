@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Social Network</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #e4e6eb;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            margin-top: 50px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+            text-align: center;
+        }
+
+        .post {
+            background: #f0f2f5;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        img {
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+        .like {
+            border: none;
+            font-size: 18px;
+            background: none;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin-top: 10px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="top">
+            <h3 id="welcome"></h3>
+            <button onclick="logout()">Logout</button>
+        </div>
+
+        <h2>My Social Site ❤️</h2>
+
+        <input type="text" id="postInput" placeholder="Write something...">
+        <input type="file" id="imageInput">
+        <button onclick="addPost()">Post</button>
+
+        <div id="postList"></div>
+
+    </div>
+
+    <script>
+        let user = localStorage.getItem("user");
+
+        if (!user) {
+            window.location.href = "login.html";
+        }
+
+        document.getElementById("welcome").innerText = "Hi, " + user;
+
+        let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+        function savePosts() {
+            localStorage.setItem("posts", JSON.stringify(posts));
+        }
+
+        function displayPosts() {
+            let postList = document.getElementById("postList");
+            postList.innerHTML = "";
+
+            posts.forEach((post, index) => {
+                let div = document.createElement("div");
+                div.className = "post";
+
+                let content = `<p><b>${post.user}</b>: ${post.text}</p>`;
+
+                if (post.image) {
+                    content += `<img src="${post.image}">`;
+                }
+
+                content += `
+                    <button class="like" onclick="likePost(${index})">❤️ ${post.likes}</button>
+                    <button class="delete" onclick="deletePost(${index})">Delete</button>
+                `;
+
+                div.innerHTML = content;
+                postList.appendChild(div);
+            });
+        }
+
+        function addPost() {
+            let text = document.getElementById("postInput").value;
+            let imageFile = document.getElementById("imageInput").files[0];
+
+            if (text === "" && !imageFile) {
+                alert("Kuch likh ya image daal 😅");
+                return;
+            }
+
+            let reader = new FileReader();
+
+            reader.onload = function () {
+                let newPost = {
+                    user: user,
+                    text: text,
+                    image: imageFile ? reader.result : null,
+                    likes: 0
+                };
+
+                posts.push(newPost);
+                savePosts();
+                displayPosts();
+            };
+
+            if (imageFile) {
+                reader.readAsDataURL(imageFile);
+            } else {
+                reader.onload();
+            }
+
+            document.getElementById("postInput").value = "";
+            document.getElementById("imageInput").value = "";
+        }
+
+        function likePost(index) {
+            posts[index].likes++;
+            savePosts();
+            displayPosts();
+        }
+
+        function deletePost(index) {
+            posts.splice(index, 1);
+            savePosts();
+            displayPosts();
+        }
+
+        function logout() {
+            localStorage.removeItem("user");
+            window.location.href = "login.html";
+        }
+
+        displayPosts();
+    </script>
+
+</body>
+
+</html>
